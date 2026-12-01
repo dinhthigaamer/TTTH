@@ -299,8 +299,9 @@ def _rank_crowd(pop: List[_Ind]) -> List[List[int]]:
     return fronts
 
 
-def nsga2(inst: Instance, H: np.ndarray, pop_size: int = 30, n_generations: int = 30,
-          crossover_prob: float = 0.85, mutation_prob: float = 0.40, seed: int = 42,
+# Mặc định sau tuning trên val (cand#5); bộ gốc trước tuning: pop_size=30 (benchmark_fair dùng 12), crossover_prob=0.85, mutation_prob=0.40
+def nsga2(inst: Instance, H: np.ndarray, pop_size: int = 12, n_generations: int = 30,
+          crossover_prob: float = 0.885, mutation_prob: float = 0.283, seed: int = 42,
           seeds: Optional[Sequence[List[List[Cell]]]] = None, block_xover: bool = True,
           corridor_mut: bool = True, archive_cap: int = 40,
           time_limit: Optional[float] = None, max_evals: Optional[int] = None,

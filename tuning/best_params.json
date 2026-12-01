@@ -1,0 +1,179 @@
+{
+  "GA": {
+    "metric": "f_cov_norm",
+    "val_stage1_imgs": [
+      "10856",
+      "10857"
+    ],
+    "val_stage2_imgs": [
+      "10858",
+      "10998",
+      "11036"
+    ],
+    "default_params": {
+      "pop_size": 12,
+      "crossover_prob": 0.85,
+      "mutation_prob": 0.4
+    },
+    "best_params": {
+      "pop_size": 12,
+      "crossover_prob": 0.85,
+      "mutation_prob": 0.4
+    },
+    "winner_cand_id": 0,
+    "val_stage2_default_score": 0.333992,
+    "val_stage2_best_score": 0.333992,
+    "improvement_pct": 0.0,
+    "val_stage2_default_hv": 0.038977,
+    "val_stage2_best_hv": 0.038977,
+    "val_stage2_default_fcov_pct": 33.399,
+    "val_stage2_best_fcov_pct": 33.399,
+    "all_feasible": true
+  },
+  "GA-weighted": {
+    "metric": "HV",
+    "val_stage1_imgs": [
+      "10856",
+      "10857"
+    ],
+    "val_stage2_imgs": [
+      "10858",
+      "10998",
+      "11036"
+    ],
+    "default_params": {
+      "pop_size": 12,
+      "crossover_prob": 0.85,
+      "mutation_prob": 0.4,
+      "block_xover": true,
+      "corridor_mut": true
+    },
+    "best_params": {
+      "pop_size": 12,
+      "crossover_prob": 0.85,
+      "mutation_prob": 0.4,
+      "block_xover": true,
+      "corridor_mut": true
+    },
+    "winner_cand_id": 0,
+    "val_stage2_default_score": 0.052631,
+    "val_stage2_best_score": 0.052631,
+    "improvement_pct": 0.0,
+    "val_stage2_default_hv": 0.052631,
+    "val_stage2_best_hv": 0.052631,
+    "val_stage2_default_fcov_pct": 33.478,
+    "val_stage2_best_fcov_pct": 33.478,
+    "all_feasible": true
+  },
+  "NSGA-II": {
+    "metric": "HV",
+    "val_stage1_imgs": [
+      "10856",
+      "10857"
+    ],
+    "val_stage2_imgs": [
+      "10858",
+      "10998",
+      "11036"
+    ],
+    "default_params": {
+      "pop_size": 12,
+      "crossover_prob": 0.85,
+      "mutation_prob": 0.4,
+      "block_xover": true,
+      "corridor_mut": true
+    },
+    "best_params": {
+      "pop_size": 12,
+      "crossover_prob": 0.885,
+      "mutation_prob": 0.283,
+      "block_xover": true,
+      "corridor_mut": true
+    },
+    "winner_cand_id": 5,
+    "val_stage2_default_score": 0.055368,
+    "val_stage2_best_score": 0.056216,
+    "improvement_pct": 1.532,
+    "val_stage2_default_hv": 0.055368,
+    "val_stage2_best_hv": 0.056216,
+    "val_stage2_default_fcov_pct": 33.819,
+    "val_stage2_best_fcov_pct": 33.705,
+    "all_feasible": true
+  },
+  "ACO": {
+    "metric": "f_cov_norm",
+    "val_stage1_imgs": [
+      "10856",
+      "10857"
+    ],
+    "val_stage2_imgs": [
+      "10858",
+      "10998",
+      "11036"
+    ],
+    "default_params": {
+      "A": 20,
+      "q0": 0.7,
+      "alpha": 1.0,
+      "beta": 2.0,
+      "rho": 0.1,
+      "eps_decay": 0.5
+    },
+    "best_params": {
+      "A": 25,
+      "q0": 0.817,
+      "alpha": 1.552,
+      "beta": 3.897,
+      "rho": 0.3,
+      "eps_decay": 0.642
+    },
+    "winner_cand_id": 12,
+    "val_stage2_default_score": 0.262786,
+    "val_stage2_best_score": 0.272969,
+    "improvement_pct": 3.875,
+    "val_stage2_default_hv": 0.020975,
+    "val_stage2_best_hv": 0.023545,
+    "val_stage2_default_fcov_pct": 26.279,
+    "val_stage2_best_fcov_pct": 27.297,
+    "all_feasible": true
+  },
+  "MO-ACO": {
+    "metric": "HV",
+    "val_stage1_imgs": [
+      "10856",
+      "10857"
+    ],
+    "val_stage2_imgs": [
+      "10858",
+      "10998",
+      "11036"
+    ],
+    "default_params": {
+      "A": 20,
+      "q0": 0.7,
+      "alpha": 1.0,
+      "beta": 2.0,
+      "rho": 0.1,
+      "eps_decay": 0.5,
+      "nb": 10
+    },
+    "best_params": {
+      "A": 20,
+      "q0": 0.93,
+      "alpha": 0.546,
+      "beta": 1.878,
+      "rho": 0.089,
+      "eps_decay": 0.677,
+      "nb": 10
+    },
+    "winner_cand_id": 5,
+    "val_stage2_default_score": 0.045942,
+    "val_stage2_best_score": 0.046906,
+    "improvement_pct": 2.098,
+    "val_stage2_default_hv": 0.045942,
+    "val_stage2_best_hv": 0.046906,
+    "val_stage2_default_fcov_pct": 30.736,
+    "val_stage2_best_fcov_pct": 31.262,
+    "all_feasible": true
+  }
+}

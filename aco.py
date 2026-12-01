@@ -74,8 +74,12 @@ def make_aco_step(
         if rng.random() <= q0 or len(cands) == 1:
             chosen = cands[int(np.argmax(desirability))]
         else:
-            probs = desirability / desirability.sum()
-            chosen = cands[int(rng.choice(len(cands), p=probs))]
+            total = float(desirability.sum())
+            if total > 0.0 and np.isfinite(total):
+                probs = desirability / total
+                chosen = cands[int(rng.choice(len(cands), p=probs))]
+            else:
+                chosen = cands[int(rng.integers(len(cands)))]
 
         # Eq. (21): Cập nhật Pheromone cục bộ τ <- (1 - ρ)τ + ρ*τ_0
         tau[chosen] = (1.0 - rho) * tau[chosen] + rho * tau0
@@ -87,12 +91,13 @@ def make_aco_step(
 def aco(
     inst: Instance,
     G: int = 10,
-    A: int = 20,
-    q0: float = 0.7,
-    alpha: float = 1.0,
-    beta: float = 2.0,
-    rho: float = 0.1,
-    eps_decay: float = 0.5,
+    # Mặc định sau tuning trên val (cand#12); bộ gốc Cho et al. (2026): A=20, q0=0.7, alpha=1.0, beta=2.0, rho=0.1, eps_decay=0.5
+    A: int = 25,
+    q0: float = 0.817,
+    alpha: float = 1.552,
+    beta: float = 3.897,
+    rho: float = 0.3,
+    eps_decay: float = 0.642,
     seed: int = 42,
     time_limit: Optional[float] = None,
     max_evals: Optional[int] = None,
@@ -128,6 +133,7 @@ def aco(
 
         # Eq. (22)-(23): Cập nhật Pheromone toàn cục theo nghiệm tốt nhất P~
         tau *= (1.0 - eps_decay)
+        np.maximum(tau, 1e-12, out=tau)
         delta_tau = tau0 * (1.0 + best_f / max(float(inst.w.sum()), 1e-6))
         for r in best_routes:
             for c in r:
@@ -179,7 +185,11 @@ def make_moaco_step(H: np.ndarray, tau_cov: np.ndarray, tau_ben: np.ndarray, tau
         if rng.random() <= q0 or len(cands) == 1:
             chosen = cands[int(np.argmax(des))]
         else:
-            chosen = cands[int(rng.choice(len(cands), p=des / des.sum()))]
+            total = float(des.sum())
+            if total > 0.0 and np.isfinite(total):
+                chosen = cands[int(rng.choice(len(cands), p=des / total))]
+            else:
+                chosen = cands[int(rng.integers(len(cands)))]
 
         # cục bộ (Eq. 21) cho cả hai ma trận
         tau_cov[chosen] = (1.0 - rho) * tau_cov[chosen] + rho * tau0
@@ -189,8 +199,9 @@ def make_moaco_step(H: np.ndarray, tau_cov: np.ndarray, tau_ben: np.ndarray, tau
     return step
 
 
-def mo_aco(inst: Instance, H: np.ndarray, G: int = 10, A: int = 20, q0: float = 0.7, alpha: float = 1.0,
-           beta: float = 2.0, rho: float = 0.1, eps_decay: float = 0.5, nb: int = 10, seed: int = 42,
+# Mặc định sau tuning trên val (cand#5); bộ gốc trước tuning: A=20, q0=0.7, alpha=1.0, beta=2.0, rho=0.1, eps_decay=0.5, nb=10
+def mo_aco(inst: Instance, H: np.ndarray, G: int = 10, A: int = 20, q0: float = 0.93, alpha: float = 0.546,
+           beta: float = 1.878, rho: float = 0.089, eps_decay: float = 0.677, nb: int = 10, seed: int = 42,
            seeds: Optional[Sequence[List[List[Cell]]]] = None, archive_cap: int = 40,
            time_limit: Optional[float] = None, max_evals: Optional[int] = None,
            trace: Optional[list] = None
@@ -231,6 +242,8 @@ def mo_aco(inst: Instance, H: np.ndarray, G: int = 10, A: int = 20, q0: float = 
         # cập nhật toàn cục: bay hơi rồi bồi đắp cả hai ma trận từ archive (chia đều theo số nghiệm)
         tau_cov *= (1.0 - eps_decay)
         tau_ben *= (1.0 - eps_decay)
+        np.maximum(tau_cov, 1e-12, out=tau_cov)
+        np.maximum(tau_ben, 1e-12, out=tau_ben)
         for (f_cov, f_ben), routes in arch.items:
             for k, r in enumerate(routes):
                 for c, t in zip(r, cell_times(inst, k, r)):
