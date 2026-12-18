@@ -15,7 +15,7 @@ Tận dụng trực tiếp `UAVState`, `neighbors8`, `evaluate` và `run_shared_
 from __future__ import annotations
 
 import time
-from typing import List, Optional, Sequence, Tuple
+from typing import Callable, List, Optional, Sequence, Tuple
 
 import numpy as np
 
@@ -64,6 +64,12 @@ def _over_budget(
     )
 
 
+def _pts_list(pts: np.ndarray) -> list:
+    if pts is None or len(pts) == 0:
+        return []
+    return [[round(float(x), 6), round(float(y), 6)] for x, y in pts]
+
+
 def ga(
     inst: Instance,
     pop_size: int = 12,
@@ -74,6 +80,8 @@ def ga(
     time_limit: Optional[float] = None,
     max_evals: Optional[int] = None,
     trace: Optional[list] = None,
+    eval_trace: Optional[list] = None,
+    H_trace: Optional[np.ndarray] = None,
 ) -> Solution:
     t0 = time.perf_counter()
     evals = 0
@@ -91,6 +99,12 @@ def ga(
     best_f = float(evaluate(inst, best_routes)["f"])
     if trace is not None:
         trace.append((time.perf_counter() - t0, [list(r) for r in best_routes]))
+    last_pts = [[0.0, 0.0]]
+    if eval_trace is not None:
+        ev0 = evaluate(inst, best_routes, H_trace)
+        objs0 = ev0["objs"] if H_trace is not None else (float(ev0["f_cov_norm"]), 0.0)
+        last_pts = [[round(float(objs0[0]), 6), round(float(objs0[1]), 6)]]
+        eval_trace.append([round(time.perf_counter() - t0, 4), 0, last_pts])
 
     # Bơm kinh nghiệm từ nghiệm khởi tạo vào cá thể đầu tiên
     for r in best_routes:
@@ -111,6 +125,11 @@ def ga(
             best_f, best_routes = f_val, rds
             if trace is not None:
                 trace.append((time.perf_counter() - t0, [list(r) for r in best_routes]))
+            if eval_trace is not None:
+                evt = evaluate(inst, best_routes, H_trace)
+                objst = evt["objs"] if H_trace is not None else (float(evt["f_cov_norm"]), 0.0)
+                last_pts = [[round(float(objst[0]), 6), round(float(objst[1]), 6)]]
+                eval_trace.append([round(time.perf_counter() - t0, 4), int(evals), last_pts])
 
     if not stop and len(fit) >= 2:
         for _ in range(n_generations):
@@ -147,10 +166,20 @@ def ga(
                     best_f, best_routes = f_c, rds
                     if trace is not None:
                         trace.append((time.perf_counter() - t0, [list(r) for r in best_routes]))
+                    if eval_trace is not None:
+                        evt = evaluate(inst, best_routes, H_trace)
+                        objst = evt["objs"] if H_trace is not None else (float(evt["f_cov_norm"]), 0.0)
+                        last_pts = [[round(float(objst[0]), 6), round(float(objst[1]), 6)]]
+                        eval_trace.append([round(time.perf_counter() - t0, 4), int(evals), last_pts])
 
             if stop:
                 break
             pop, fit = new_pop, new_fit
+
+    if eval_trace is not None:
+        dt_end = round(time.perf_counter() - t0, 4)
+        if not eval_trace or eval_trace[-1][1] != int(evals) or dt_end > eval_trace[-1][0]:
+            eval_trace.append([dt_end, int(evals), last_pts])
 
     return Solution("GA", best_routes, best_routes)
 
@@ -187,6 +216,7 @@ def _init_pop(
     t0: Optional[float] = None,
     time_limit: Optional[float] = None,
     max_evals: Optional[int] = None,
+    on_eval: Optional[Callable[[_Ind, int, float], None]] = None,
 ) -> Tuple[List[_Ind], int, bool]:
     """Quần thể xoay quanh w (như ga gốc); mỗi nghiệm seed bơm kinh nghiệm x1.35 vào một cá thể."""
     pop = [_Ind(inst.w.copy(), 1.0)]
@@ -207,8 +237,11 @@ def _init_pop(
         if _over_budget(t_start, evals, time_limit, max_evals):
             stop = True
             break
-        out.append(_eval_ind(inst, H, r_th, i))
+        ev_ind = _eval_ind(inst, H, r_th, i)
+        out.append(ev_ind)
         evals += 1
+        if on_eval is not None:
+            on_eval(ev_ind, evals, time.perf_counter() - t_start)
     return out, evals, stop
 
 
@@ -248,7 +281,7 @@ def ga_scalar(inst: Instance, H: np.ndarray, w_cov: float = 1.0, w_ben: float = 
               seed: int = 42, seeds: Optional[Sequence[List[List[Cell]]]] = None,
               block_xover: bool = True, corridor_mut: bool = True,
               time_limit: Optional[float] = None, max_evals: Optional[int] = None,
-              trace: Optional[list] = None) -> _Ind:
+              trace: Optional[list] = None, eval_trace: Optional[list] = None) -> _Ind:
     """GA đơn mục tiêu cực đại hoá w_cov*fcov_norm + w_ben*fben_norm (giữ khung ga gốc: elitism 2,
     giải đấu 2). (1,0)/(0,1): tối ưu riêng từng mục tiêu cho kiểm tra xung đột; (a,b): GA có trọng số.
     Trả về cá thể tốt nhất (có .routes, .objs)."""
@@ -257,7 +290,21 @@ def ga_scalar(inst: Instance, H: np.ndarray, w_cov: float = 1.0, w_ben: float = 
     r_th = float(inst.w.mean())
     seeds = _default_seeds(inst, H) if seeds is None else seeds
     def fitf(i): return w_cov * i.objs[0] + w_ben * i.objs[1]
-    pop, evals, stop = _init_pop(inst, H, r_th, rng, pop_size, seeds, t0, time_limit, max_evals)
+    if eval_trace is not None:
+        init_best: list[Optional[_Ind]] = [None]
+
+        def _on_init_eval(ind: _Ind, ev_n: int, dt: float) -> None:
+            if init_best[0] is None or fitf(ind) > fitf(init_best[0]):
+                init_best[0] = ind
+                eval_trace.append(
+                    [round(dt, 4), int(ev_n), [[round(float(ind.objs[0]), 6), round(float(ind.objs[1]), 6)]]]
+                )
+
+        pop, evals, stop = _init_pop(
+            inst, H, r_th, rng, pop_size, seeds, t0, time_limit, max_evals, on_eval=_on_init_eval
+        )
+    else:
+        pop, evals, stop = _init_pop(inst, H, r_th, rng, pop_size, seeds, t0, time_limit, max_evals)
     best_ind = max(pop, key=fitf)
     if trace is not None:
         trace.append((time.perf_counter() - t0, best_ind.objs))
@@ -281,11 +328,22 @@ def ga_scalar(inst: Instance, H: np.ndarray, w_cov: float = 1.0, w_ben: float = 
                 evals += 1
                 if fitf(c_ind) > fitf(best_ind):
                     best_ind = c_ind
+                    dt_now = time.perf_counter() - t0
                     if trace is not None:
-                        trace.append((time.perf_counter() - t0, best_ind.objs))
+                        trace.append((dt_now, best_ind.objs))
+                    if eval_trace is not None:
+                        eval_trace.append(
+                            [round(dt_now, 4), int(evals), [[round(float(best_ind.objs[0]), 6), round(float(best_ind.objs[1]), 6)]]]
+                        )
             pop = new_pop
             if stop:
                 break
+    if eval_trace is not None:
+        dt_end = round(time.perf_counter() - t0, 4)
+        if not eval_trace or eval_trace[-1][1] != int(evals) or dt_end > eval_trace[-1][0]:
+            eval_trace.append(
+                [dt_end, int(evals), [[round(float(best_ind.objs[0]), 6), round(float(best_ind.objs[1]), 6)]]]
+            )
     return best_ind
 
 
@@ -305,7 +363,7 @@ def nsga2(inst: Instance, H: np.ndarray, pop_size: int = 12, n_generations: int 
           seeds: Optional[Sequence[List[List[Cell]]]] = None, block_xover: bool = True,
           corridor_mut: bool = True, archive_cap: int = 40,
           time_limit: Optional[float] = None, max_evals: Optional[int] = None,
-          trace: Optional[list] = None) -> Tuple[ParetoArchive, List[float]]:
+          trace: Optional[list] = None, eval_trace: Optional[list] = None) -> Tuple[ParetoArchive, List[float]]:
     """NSGA-II cho (fcov, fben). Seed quần thể (và archive) bằng svrec, na_greedy, heu_greedy, h_first.
     Trả về (archive Pareto của mọi nghiệm đã gặp, lịch sử Hypervolume theo thế hệ). Gợi ý: P=30-40, G=30-50."""
     t0 = time.perf_counter()
@@ -317,12 +375,33 @@ def nsga2(inst: Instance, H: np.ndarray, pop_size: int = 12, n_generations: int 
         arch.add(evaluate(inst, r, H)["objs"], r)
     if trace is not None:
         trace.append((0.0, arch.points().copy()))
-    pop, evals, stop = _init_pop(inst, H, r_th, rng, pop_size, seeds, t0, time_limit, max_evals)
-    for i in pop:
-        if arch.add(i.objs, i.routes) and trace is not None:
-            trace.append((time.perf_counter() - t0, arch.points().copy()))
+    if eval_trace is not None:
+        eval_trace.append([0.0, 0, _pts_list(arch.points())])
+
+        def _on_init_eval(ind: _Ind, ev_n: int, dt: float) -> None:
+            if arch.add(ind.objs, ind.routes):
+                if trace is not None:
+                    trace.append((dt, arch.points().copy()))
+                eval_trace.append([round(dt, 4), int(ev_n), _pts_list(arch.points())])
+
+        pop, evals, stop = _init_pop(
+            inst, H, r_th, rng, pop_size, seeds, t0, time_limit, max_evals, on_eval=_on_init_eval
+        )
+    else:
+        pop, evals, stop = _init_pop(inst, H, r_th, rng, pop_size, seeds, t0, time_limit, max_evals)
+        for i in pop:
+            if arch.add(i.objs, i.routes) and trace is not None:
+                trace.append((time.perf_counter() - t0, arch.points().copy()))
+
+    def _finish_eval_trace() -> None:
+        if eval_trace is not None:
+            dt_end = round(time.perf_counter() - t0, 4)
+            if not eval_trace or eval_trace[-1][1] != int(evals) or dt_end > eval_trace[-1][0]:
+                eval_trace.append([dt_end, int(evals), _pts_list(arch.points())])
+
     if stop or len(pop) < 2:
         hist.append(hypervolume_2d(arch.points()))
+        _finish_eval_trace()
         return arch, hist
     _rank_crowd(pop)
 
@@ -340,8 +419,12 @@ def nsga2(inst: Instance, H: np.ndarray, pop_size: int = 12, n_generations: int 
             k = _eval_ind(inst, H, r_th, _vary(inst, H, rng, tour(), tour(), crossover_prob,
                                                mutation_prob, block_xover, corridor_mut))
             evals += 1
-            if arch.add(k.objs, k.routes) and trace is not None:
-                trace.append((time.perf_counter() - t0, arch.points().copy()))
+            if arch.add(k.objs, k.routes):
+                dt_now = time.perf_counter() - t0
+                if trace is not None:
+                    trace.append((dt_now, arch.points().copy()))
+                if eval_trace is not None:
+                    eval_trace.append([round(dt_now, 4), int(evals), _pts_list(arch.points())])
             kids.append(k)
         if stop:
             hist.append(hypervolume_2d(arch.points()))
@@ -359,6 +442,7 @@ def nsga2(inst: Instance, H: np.ndarray, pop_size: int = 12, n_generations: int 
         pop = nxt
         _rank_crowd(pop)
         hist.append(hypervolume_2d(arch.points()))
+    _finish_eval_trace()
     return arch, hist
 
 

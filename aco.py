@@ -88,6 +88,12 @@ def make_aco_step(
     return step
 
 
+def _pts_list(pts: np.ndarray) -> list:
+    if pts is None or len(pts) == 0:
+        return []
+    return [[round(float(x), 6), round(float(y), 6)] for x, y in pts]
+
+
 def aco(
     inst: Instance,
     G: int = 10,
@@ -102,6 +108,8 @@ def aco(
     time_limit: Optional[float] = None,
     max_evals: Optional[int] = None,
     trace: Optional[list] = None,
+    eval_trace: Optional[list] = None,
+    H_trace: Optional[np.ndarray] = None,
 ) -> Solution:
     t0 = time.perf_counter()
     evals = 0
@@ -110,6 +118,7 @@ def aco(
     tau = np.full((inst.m, inst.n), tau0, dtype=float)
     best_routes = [[] for _ in range(inst.K)]
     best_f = -1.0
+    last_pts = [[0.0, 0.0]]
 
     stop = False
     for _ in range(G):
@@ -128,6 +137,11 @@ def aco(
                 best_f, best_routes = f_val, sol.routes
                 if trace is not None:
                     trace.append((time.perf_counter() - t0, [list(r) for r in best_routes]))
+                if eval_trace is not None:
+                    ev_t = evaluate(inst, best_routes, H_trace)
+                    objs = ev_t["objs"] if H_trace is not None else (float(ev_t["f_cov_norm"]), 0.0)
+                    last_pts = [[round(float(objs[0]), 6), round(float(objs[1]), 6)]]
+                    eval_trace.append([round(time.perf_counter() - t0, 4), int(evals), last_pts])
         if stop:
             break
 
@@ -138,6 +152,11 @@ def aco(
         for r in best_routes:
             for c in r:
                 tau[c] += eps_decay * delta_tau
+
+    if eval_trace is not None:
+        dt_end = round(time.perf_counter() - t0, 4)
+        if not eval_trace or eval_trace[-1][1] != int(evals) or dt_end > eval_trace[-1][0]:
+            eval_trace.append([dt_end, int(evals), last_pts])
 
     return Solution("ACO", best_routes, best_routes)
 
@@ -204,7 +223,7 @@ def mo_aco(inst: Instance, H: np.ndarray, G: int = 10, A: int = 20, q0: float = 
            beta: float = 1.878, rho: float = 0.089, eps_decay: float = 0.677, nb: int = 10, seed: int = 42,
            seeds: Optional[Sequence[List[List[Cell]]]] = None, archive_cap: int = 40,
            time_limit: Optional[float] = None, max_evals: Optional[int] = None,
-           trace: Optional[list] = None
+           trace: Optional[list] = None, eval_trace: Optional[list] = None
            ) -> Tuple[ParetoArchive, List[float]]:
     """Trả về (archive Pareto, lịch sử Hypervolume theo thế hệ). `seeds`: lộ trình greedy nạp sẵn vào archive."""
     t0 = time.perf_counter()
@@ -218,6 +237,8 @@ def mo_aco(inst: Instance, H: np.ndarray, G: int = 10, A: int = 20, q0: float = 
         arch.add(evaluate(inst, r, H)["objs"], r)
     if trace is not None:
         trace.append((0.0, arch.points().copy()))
+    if eval_trace is not None:
+        eval_trace.append([0.0, 0, _pts_list(arch.points())])
 
     stop = False
     for _ in range(G):
@@ -233,8 +254,12 @@ def mo_aco(inst: Instance, H: np.ndarray, G: int = 10, A: int = 20, q0: float = 
                                    tau0, alpha, beta, q0, rho, lam, rng, nb)
             sol = run_shared_closed(inst, step, "MO-ACO")
             evals += 1
-            if arch.add(evaluate(inst, sol.routes, H)["objs"], sol.routes) and trace is not None:
-                trace.append((time.perf_counter() - t0, arch.points().copy()))
+            if arch.add(evaluate(inst, sol.routes, H)["objs"], sol.routes):
+                dt_now = time.perf_counter() - t0
+                if trace is not None:
+                    trace.append((dt_now, arch.points().copy()))
+                if eval_trace is not None:
+                    eval_trace.append([round(dt_now, 4), int(evals), _pts_list(arch.points())])
         if stop:
             hist.append(hypervolume_2d(arch.points()))
             break
@@ -253,6 +278,10 @@ def mo_aco(inst: Instance, H: np.ndarray, G: int = 10, A: int = 20, q0: float = 
                     tau_ben[b][c] += eps_decay * tau0 * \
                         (1.0 + f_ben) / len(arch.items)
         hist.append(hypervolume_2d(arch.points()))
+    if eval_trace is not None:
+        dt_end = round(time.perf_counter() - t0, 4)
+        if not eval_trace or eval_trace[-1][1] != int(evals) or dt_end > eval_trace[-1][0]:
+            eval_trace.append([dt_end, int(evals), _pts_list(arch.points())])
     return arch, hist
 
 

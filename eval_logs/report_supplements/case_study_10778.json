@@ -1,0 +1,357 @@
+{
+  "img_id": "10778",
+  "config": "50x50_bmedium",
+  "K": 6,
+  "D": 321.9,
+  "Total_W": 269.546,
+  "Total_WH": 110.189,
+  "H_cells": 250,
+  "max_evals": 600,
+  "baselines": {
+    "Zig-Zag": {
+      "fcov_pct": 5.967,
+      "fben_pct": 0.0,
+      "H_covered": 0,
+      "HV": 0.0,
+      "feasible": true
+    },
+    "Na-Greedy": {
+      "fcov_pct": 10.264,
+      "fben_pct": 0.873,
+      "H_covered": 22,
+      "HV": 0.0009,
+      "feasible": true
+    },
+    "Heu-Greedy": {
+      "fcov_pct": 10.76,
+      "fben_pct": 0.873,
+      "H_covered": 22,
+      "HV": 0.00094,
+      "feasible": true
+    },
+    "SVReC": {
+      "fcov_pct": 19.207,
+      "fben_pct": 23.788,
+      "H_covered": 131,
+      "HV": 0.04569,
+      "feasible": true
+    },
+    "H-First": {
+      "fcov_pct": 21.264,
+      "fben_pct": 18.103,
+      "H_covered": 152,
+      "HV": 0.03849,
+      "feasible": true
+    },
+    "ACO": {
+      "fcov_pct": 18.707,
+      "fben_pct": 6.926,
+      "H_covered": 30,
+      "HV": 0.01296,
+      "feasible": true
+    },
+    "GA": {
+      "fcov_pct": 22.688,
+      "fben_pct": 11.266,
+      "H_covered": 41,
+      "HV": 0.02556,
+      "feasible": true
+    },
+    "GA-weighted": {
+      "fcov_pct": 23.413,
+      "fben_pct": 17.197,
+      "H_covered": 124,
+      "HV": 0.04026,
+      "feasible": true
+    }
+  },
+  "MO-ACO_HV": 0.05062,
+  "MO-ACO_front_size": 3,
+  "NSGA-II_HV": 0.05514,
+  "NSGA-II_front_size": 9,
+  "Solution_A_max_fcov": {
+    "fcov": 65.592,
+    "fcov_pct": 24.334,
+    "fben": 17.94,
+    "fben_pct": 16.281,
+    "H_covered": 86,
+    "total_cells": 317,
+    "feasible": true,
+    "per_uav": [
+      {
+        "uav": 0,
+        "depot": [
+          24,
+          29
+        ],
+        "cells": 52,
+        "H_in_route": 0,
+        "time_s": 242.88,
+        "D": 321.9,
+        "energy": 2239.63,
+        "battery_cap": 2247.11,
+        "battery_pct": 99.7
+      },
+      {
+        "uav": 1,
+        "depot": [
+          27,
+          39
+        ],
+        "cells": 59,
+        "H_in_route": 0,
+        "time_s": 274.44,
+        "D": 321.9,
+        "energy": 2503.06,
+        "battery_cap": 2528.0,
+        "battery_pct": 99.0
+      },
+      {
+        "uav": 2,
+        "depot": [
+          20,
+          11
+        ],
+        "cells": 48,
+        "H_in_route": 42,
+        "time_s": 249.89,
+        "D": 321.9,
+        "energy": 2668.19,
+        "battery_cap": 2668.44,
+        "battery_pct": 100.0
+      },
+      {
+        "uav": 3,
+        "depot": [
+          33,
+          30
+        ],
+        "cells": 56,
+        "H_in_route": 34,
+        "time_s": 294.52,
+        "D": 321.9,
+        "energy": 2946.67,
+        "battery_cap": 2949.33,
+        "battery_pct": 99.9
+      },
+      {
+        "uav": 4,
+        "depot": [
+          38,
+          24
+        ],
+        "cells": 63,
+        "H_in_route": 0,
+        "time_s": 298.63,
+        "D": 321.9,
+        "energy": 3087.6,
+        "battery_cap": 3089.78,
+        "battery_pct": 99.9
+      },
+      {
+        "uav": 5,
+        "depot": [
+          19,
+          46
+        ],
+        "cells": 39,
+        "H_in_route": 10,
+        "time_s": 212.62,
+        "D": 321.9,
+        "energy": 3369.84,
+        "battery_cap": 3370.67,
+        "battery_pct": 100.0
+      }
+    ]
+  },
+  "Solution_B_max_fben": {
+    "fcov": 51.772,
+    "fcov_pct": 19.207,
+    "fben": 26.212,
+    "fben_pct": 23.788,
+    "H_covered": 131,
+    "total_cells": 211,
+    "feasible": true,
+    "per_uav": [
+      {
+        "uav": 0,
+        "depot": [
+          24,
+          29
+        ],
+        "cells": 11,
+        "H_in_route": 8,
+        "time_s": 112.09,
+        "D": 321.9,
+        "energy": 2246.73,
+        "battery_cap": 2247.11,
+        "battery_pct": 100.0
+      },
+      {
+        "uav": 1,
+        "depot": [
+          27,
+          39
+        ],
+        "cells": 30,
+        "H_in_route": 20,
+        "time_s": 203.66,
+        "D": 321.9,
+        "energy": 2526.72,
+        "battery_cap": 2528.0,
+        "battery_pct": 99.9
+      },
+      {
+        "uav": 2,
+        "depot": [
+          20,
+          11
+        ],
+        "cells": 40,
+        "H_in_route": 38,
+        "time_s": 218.8,
+        "D": 321.9,
+        "energy": 2667.66,
+        "battery_cap": 2668.44,
+        "battery_pct": 100.0
+      },
+      {
+        "uav": 3,
+        "depot": [
+          33,
+          30
+        ],
+        "cells": 49,
+        "H_in_route": 23,
+        "time_s": 290.77,
+        "D": 321.9,
+        "energy": 2921.49,
+        "battery_cap": 2949.33,
+        "battery_pct": 99.1
+      },
+      {
+        "uav": 4,
+        "depot": [
+          38,
+          24
+        ],
+        "cells": 33,
+        "H_in_route": 21,
+        "time_s": 217.53,
+        "D": 321.9,
+        "energy": 3063.02,
+        "battery_cap": 3089.78,
+        "battery_pct": 99.1
+      },
+      {
+        "uav": 5,
+        "depot": [
+          19,
+          46
+        ],
+        "cells": 48,
+        "H_in_route": 21,
+        "time_s": 300.77,
+        "D": 321.9,
+        "energy": 3369.93,
+        "battery_cap": 3370.67,
+        "battery_pct": 100.0
+      }
+    ]
+  },
+  "Solution_C_knee": {
+    "fcov": 65.456,
+    "fcov_pct": 24.284,
+    "fben": 18.95,
+    "fben_pct": 17.197,
+    "H_covered": 88,
+    "total_cells": 311,
+    "feasible": true,
+    "per_uav": [
+      {
+        "uav": 0,
+        "depot": [
+          24,
+          29
+        ],
+        "cells": 53,
+        "H_in_route": 0,
+        "time_s": 248.65,
+        "D": 321.9,
+        "energy": 2226.27,
+        "battery_cap": 2247.11,
+        "battery_pct": 99.1
+      },
+      {
+        "uav": 1,
+        "depot": [
+          27,
+          39
+        ],
+        "cells": 59,
+        "H_in_route": 0,
+        "time_s": 276.65,
+        "D": 321.9,
+        "energy": 2522.84,
+        "battery_cap": 2528.0,
+        "battery_pct": 99.8
+      },
+      {
+        "uav": 2,
+        "depot": [
+          20,
+          11
+        ],
+        "cells": 51,
+        "H_in_route": 42,
+        "time_s": 265.71,
+        "D": 321.9,
+        "energy": 2664.57,
+        "battery_cap": 2668.44,
+        "battery_pct": 99.9
+      },
+      {
+        "uav": 3,
+        "depot": [
+          33,
+          30
+        ],
+        "cells": 56,
+        "H_in_route": 34,
+        "time_s": 294.52,
+        "D": 321.9,
+        "energy": 2946.67,
+        "battery_cap": 2949.33,
+        "battery_pct": 99.9
+      },
+      {
+        "uav": 4,
+        "depot": [
+          38,
+          24
+        ],
+        "cells": 56,
+        "H_in_route": 0,
+        "time_s": 269.27,
+        "D": 321.9,
+        "energy": 3087.69,
+        "battery_cap": 3089.78,
+        "battery_pct": 99.9
+      },
+      {
+        "uav": 5,
+        "depot": [
+          19,
+          46
+        ],
+        "cells": 36,
+        "H_in_route": 12,
+        "time_s": 211.8,
+        "D": 321.9,
+        "energy": 3369.51,
+        "battery_cap": 3370.67,
+        "battery_pct": 100.0
+      }
+    ]
+  }
+}

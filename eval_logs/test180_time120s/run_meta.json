@@ -1,0 +1,96 @@
+{
+  "algos": [
+    "greedy",
+    "NSGA-II",
+    "GA-weighted",
+    "GA",
+    "ACO",
+    "MO-ACO"
+  ],
+  "time_limit": 120.0,
+  "max_evals": null,
+  "n_imgs": 30,
+  "configs": [
+    "50x50_blow",
+    "50x50_bmedium",
+    "50x50_bhigh",
+    "100x100_blow",
+    "100x100_bmedium",
+    "100x100_bhigh"
+  ],
+  "workers": 6,
+  "seed": 42,
+  "p": 0.1,
+  "params_json": "tuning/best_params_val120.json",
+  "tuned_params": {
+    "GA": {
+      "crossover_prob": 0.85,
+      "mutation_prob": 0.4,
+      "pop_size": 12
+    },
+    "GA-weighted": {
+      "block_xover": true,
+      "corridor_mut": true,
+      "crossover_prob": 0.85,
+      "mutation_prob": 0.4,
+      "pop_size": 12
+    },
+    "NSGA-II": {
+      "block_xover": true,
+      "corridor_mut": true,
+      "crossover_prob": 0.885,
+      "mutation_prob": 0.283,
+      "pop_size": 12
+    },
+    "ACO": {
+      "A": 25,
+      "alpha": 1.552,
+      "beta": 3.897,
+      "eps_decay": 0.642,
+      "q0": 0.817,
+      "rho": 0.3
+    },
+    "MO-ACO": {
+      "A": 20,
+      "alpha": 0.546,
+      "beta": 1.878,
+      "eps_decay": 0.677,
+      "nb": 10,
+      "q0": 0.93,
+      "rho": 0.089
+    }
+  },
+  "test_imgs": [
+    "10778",
+    "10779",
+    "10780",
+    "10781",
+    "10782",
+    "10783",
+    "10784",
+    "10785",
+    "10786",
+    "10787",
+    "10788",
+    "10789",
+    "10792",
+    "10793",
+    "10794",
+    "10795",
+    "10798",
+    "10799",
+    "10801",
+    "10802",
+    "10803",
+    "10804",
+    "10805",
+    "10806",
+    "10807",
+    "10808",
+    "10809",
+    "10816",
+    "10832",
+    "10833"
+  ],
+  "started_at": "2026-12-03 01:03:20"
+}
